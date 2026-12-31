@@ -68,7 +68,7 @@ services:
       - .env
     environment:
       RADIUS_SQL_DIALECT: ${RADIUS_SQL_DIALECT:-postgresql}
-      RADIUS_CLIENT_SECRET: ${RADIUS_CLIENT_SECRET:-ananse-radius-secret}
+      # RADIUS_CLIENT_SECRET comes from env_file (.env / Coolify). entrypoint fails if unset — no default secret.
       RADIUS_NAS_CLIENT_IP: ${RADIUS_NAS_CLIENT_IP:-}
       RADIUS_NAS_CLIENT_SECRET: ${RADIUS_NAS_CLIENT_SECRET:-}
       LOG_NAMESPACE: base.radius

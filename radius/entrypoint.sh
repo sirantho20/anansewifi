@@ -38,14 +38,21 @@ for key, val in (
   esac
 fi
 # If DATABASE_URL was parsed above, RADIUS_DB_* are set and these lines are no-ops (var is non-empty).
-# If there is no PostgreSQL URL, fall back to POSTGRES_* / legacy defaults (e.g. local compose with an embedded db hostname).
+# If there is no PostgreSQL URL, fall back to POSTGRES_* host/name/user (non-secret defaults for local compose).
 : "${RADIUS_DB_HOST:=${POSTGRES_HOST:-db}}"
 : "${RADIUS_DB_PORT:=${POSTGRES_PORT:-5432}}"
 : "${RADIUS_DB_NAME:=${POSTGRES_DB:-ananse_wifi}}"
 : "${RADIUS_DB_USER:=${POSTGRES_USER:-ananse}}"
-: "${RADIUS_DB_PASSWORD:=${POSTGRES_PASSWORD:-ananse}}"
+: "${RADIUS_DB_PASSWORD:=${POSTGRES_PASSWORD:-}}"
 : "${RADIUS_SQL_DIALECT:=postgresql}"
-: "${RADIUS_CLIENT_SECRET:=ananse-radius-secret}"
+if [ -z "${RADIUS_DB_PASSWORD}" ]; then
+  echo "RADIUS_DB_PASSWORD or POSTGRES_PASSWORD (or DATABASE_URL with a password) is required" >&2
+  exit 1
+fi
+if [ -z "${RADIUS_CLIENT_SECRET:-}" ]; then
+  echo "RADIUS_CLIENT_SECRET is required" >&2
+  exit 1
+fi
 : "${RADIUS_NAS_CLIENT_SECRET:=$RADIUS_CLIENT_SECRET}"
 # Docker may pass empty string; treat as "use main RADIUS secret".
 if [ -z "$RADIUS_NAS_CLIENT_SECRET" ]; then

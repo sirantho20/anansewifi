@@ -19,6 +19,16 @@ htmlcov
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite3
+db.sqlite3
+*.sql
+*.dump
+*.bak
+*.backup
 
 # Editor / OS
 .cursor

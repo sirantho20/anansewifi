@@ -22,8 +22,14 @@ ensure-nas:
 
 test:
 	# No Postgres in this compose file: use SQLite in the test run (see DJANGO_USE_SQLITE in ananseWifi/settings.py).
-	# CELERY_TASK_ALWAYS_EAGER=1 is set in conftest.py.
-	docker compose run --rm -e CELERY_TASK_ALWAYS_EAGER=1 -e DJANGO_USE_SQLITE=1 web pytest -q
+	# CELERY_TASK_ALWAYS_EAGER=1 is set in conftest.py. Test-only secret/hosts also set for compose runs.
+	docker compose run --rm \
+		-e CELERY_TASK_ALWAYS_EAGER=1 \
+		-e DJANGO_USE_SQLITE=1 \
+		-e DJANGO_SECRET_KEY=test-insecure-not-for-production \
+		-e DJANGO_ALLOWED_HOSTS=localhost,testserver,127.0.0.1 \
+		-e DJANGO_DEBUG=0 \
+		web pytest -q
 
 # Verifies the app can connect using DATABASE_URL from .env (migrations not run; safe for read-only check).
 verify-database-url:
@@ -55,5 +61,6 @@ radius-sanity:
 	@python3 scripts/radius_endpoint_info.py
 
 # Requires `make up` with the radius service running. Seeds user must exist (make seed) for demo-customer / DEMO01.
+# Uses RADIUS_CLIENT_SECRET from the radius container env (loaded from .env).
 radius-test-local:
-	docker compose exec -T radius radtest demo-customer DEMO01 127.0.0.1 0 ananse-radius-secret
+	docker compose exec -T radius sh -c 'radtest demo-customer DEMO01 127.0.0.1 0 "$$RADIUS_CLIENT_SECRET"'

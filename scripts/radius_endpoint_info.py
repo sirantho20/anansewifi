@@ -177,7 +177,10 @@ def main() -> int:
         if not vps:
             print("--radtest skipped: no DATABASE_URL host with postgres scheme", file=sys.stderr)
             return 1
-        secret = env.get("RADIUS_CLIENT_SECRET", "ananse-radius-secret")
+        secret = (env.get("RADIUS_CLIENT_SECRET") or "").strip()
+        if not secret:
+            print("--radtest skipped: RADIUS_CLIENT_SECRET is not set in .env", file=sys.stderr)
+            return 1
         _p("")
         _p(f"=== radtest to {vps} (0 = PAP) ===")
         try:
