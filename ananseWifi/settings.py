@@ -5,6 +5,7 @@ import sys
 from datetime import timedelta
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -12,12 +13,22 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # pytest-django imports settings in pytest_load_initial_conftests before conftest.
 # Use SQLite in test runs to match `make test` (no default Postgres in compose), unless
 # PYTEST_USE_POSTGRES=1 to exercise DATABASE_URL/POSTGRES_*.
+# Test-only defaults for required env vars (never used as production fallbacks).
 if not os.environ.get("PYTEST_USE_POSTGRES") and "pytest" in sys.modules:
     os.environ["DJANGO_USE_SQLITE"] = "1"
+    os.environ.setdefault("DJANGO_SECRET_KEY", "test-insecure-not-for-production")
+    os.environ.setdefault("DJANGO_ALLOWED_HOSTS", "localhost,testserver,127.0.0.1")
 
-SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-insecure-key-change-me")
-DEBUG = os.getenv("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    raise ImproperlyConfigured("DJANGO_SECRET_KEY environment variable is required")
+
+DEBUG = os.getenv("DJANGO_DEBUG", "0") == "1"
+
+_allowed_hosts = os.getenv("DJANGO_ALLOWED_HOSTS", "").strip()
+if not _allowed_hosts:
+    raise ImproperlyConfigured("DJANGO_ALLOWED_HOSTS environment variable is required")
+ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts.split(",") if h.strip()]
 
 _csrf_trusted = os.getenv(
     "DJANGO_CSRF_TRUSTED_ORIGINS",
@@ -104,12 +115,17 @@ elif os.getenv("DATABASE_URL"):
         )
     }
 else:
+    _pg_password = os.getenv("POSTGRES_PASSWORD")
+    if not _pg_password:
+        raise ImproperlyConfigured(
+            "POSTGRES_PASSWORD is required when DATABASE_URL is not set"
+        )
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
             "NAME": os.getenv("POSTGRES_DB", "ananse_wifi"),
             "USER": os.getenv("POSTGRES_USER", "ananse"),
-            "PASSWORD": os.getenv("POSTGRES_PASSWORD", "ananse"),
+            "PASSWORD": _pg_password,
             "HOST": os.getenv("POSTGRES_HOST", "db"),
             "PORT": os.getenv("POSTGRES_PORT", "5432"),
         }

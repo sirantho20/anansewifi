@@ -28,7 +28,7 @@ Use `radius/raddb/clients.conf` as a baseline:
 ```
 client chr_hotspot {
     ipaddr = 172.20.20.1
-    secret = ananse-radius-secret
+    secret = <RADIUS_CLIENT_SECRET from .env>
     shortname = chr-hotspot
 }
 ```

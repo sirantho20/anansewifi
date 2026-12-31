@@ -50,9 +50,15 @@ class Command(BaseCommand):
             )
         name = (options.get("name") or os.environ.get("RADIUS_NAS_DEVICE_NAME", "")).strip() or "Production NAS"
         site_name = (options.get("site") or os.environ.get("RADIUS_NAS_DEVICE_SITE", "")).strip()
-        secret = (options.get("secret") or os.environ.get("RADIUS_NAS_DEVICE_SECRET", "")).strip() or os.environ.get(
-            "RADIUS_CLIENT_SECRET", "ananse-radius-secret"
+        secret = (
+            (options.get("secret") or "").strip()
+            or os.environ.get("RADIUS_NAS_DEVICE_SECRET", "").strip()
+            or os.environ.get("RADIUS_CLIENT_SECRET", "").strip()
         )
+        if not secret:
+            raise CommandError(
+                "Provide --secret or set RADIUS_NAS_DEVICE_SECRET / RADIUS_CLIENT_SECRET."
+            )
 
         if site_name:
             hs = (options.get("hotspot_subnet") or os.environ.get("RADIUS_NAS_HOTSPOT_SUBNET", "")).strip()

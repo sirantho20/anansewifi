@@ -1,6 +1,7 @@
+import os
 from decimal import Decimal
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from customers.models import Customer
 from network.models import NASDevice, Site
@@ -115,12 +116,17 @@ class Command(BaseCommand):
                 hotspot_subnet="172.20.20.0/24",
                 management_subnet="172.20.30.0/24",
             )
+        nas_secret = os.environ.get("RADIUS_CLIENT_SECRET", "").strip()
+        if not nas_secret:
+            raise CommandError(
+                "RADIUS_CLIENT_SECRET must be set in the environment before seeding demo NAS data."
+            )
         NASDevice.objects.get_or_create(
             site=site,
             ip_address="172.20.20.1",
             defaults={
                 "name": "CHR-Lab",
-                "secret": "ananse-radius-secret",
+                "secret": nas_secret,
                 "shortname": "chr-lab",
             },
         )

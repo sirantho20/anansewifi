@@ -11,9 +11,10 @@
 # Verify from the router: /ping  address=<radAddr>  (must route over WAN, not the hotspot lab with no default route)
 # Test auth: on the server, radtest <user> <pass> <host> 0 <secret>
 
-# Production VPS (UDP 1812/1813). Override if RADIUS moves. HTTPS stays on anansewifi.shrt.fit (Cloudflare); RADIUS uses this IP.
-:local radAddr "77.237.238.58"
-:local radSec "ananse-radius-secret"
+# Set these before import. HTTPS may stay on your public hostname (Cloudflare); RADIUS UDP needs the VPS public IP
+# or a DNS-only (grey-cloud) A record — not a Cloudflare-proxied name. Secret must match RADIUS_CLIENT_SECRET.
+:local radAddr "YOUR_VPS_PUBLIC_IP"
+:local radSec "YOUR_RADIUS_CLIENT_SECRET"
 :local profileName "cp-main"
 
 /radius add name=ananse-anansewifi address=$radAddr secret=$radSec service=hotspot,login protocol=udp authentication-port=1812 accounting-port=1813 timeout=5s comment="Ananse WiFi"

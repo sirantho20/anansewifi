@@ -1,15 +1,38 @@
-# Local / env
+# Local / env / secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+*.sqlite3
+db.sqlite3
+*.sql
+*.dump
+*.bak
+*.backup
 docker-compose.override.yml
+
+# Python
 .venv/
 venv/
+env/
 node_modules/
 __pycache__/
 *.pyc
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 
 # Django
 staticfiles/
-db.sqlite3
+
+# OS / editor
+.DS_Store
+*.swp
+*~

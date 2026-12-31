@@ -102,8 +102,11 @@
 }
 
 # ---- 10) RADIUS + Hotspot (no name= on /radius add for ROS 7.19) ----
-:if ([:len [/radius find address=77.237.238.58 service=hotspot]] = 0) do={
-  /radius add address=77.237.238.58 secret=ananse-radius-secret service=hotspot protocol=udp authentication-port=1812 accounting-port=1813 timeout=5s
+# Replace YOUR_VPS_PUBLIC_IP and YOUR_RADIUS_CLIENT_SECRET before import (must match server .env).
+:local radAddr "YOUR_VPS_PUBLIC_IP"
+:local radSec "YOUR_RADIUS_CLIENT_SECRET"
+:if ([:len [/radius find address=$radAddr service=hotspot]] = 0) do={
+  /radius add address=$radAddr secret=$radSec service=hotspot protocol=udp authentication-port=1812 accounting-port=1813 timeout=5s
 }
 
 :if ([:len [/ip hotspot profile find name=cp-main]] = 0) do={

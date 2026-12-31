@@ -38,9 +38,20 @@ Django business models are the source of truth. A projection layer syncs RADIUS-
 ## Simulating CHR requests in development
 
 - auth simulation:
-  - `docker compose exec radius radtest demo-customer DEMO01 127.0.0.1 0 ananse-radius-secret`
-- accounting simulation:
-  - `docker compose exec radius radclient -x 127.0.0.1:1813 acct ananse-radius-secret <<'EOF'\nUser-Name = \"demo-customer\"\nAcct-Status-Type = Interim-Update\nAcct-Session-Id = \"sim-1\"\nAcct-Unique-Session-Id = \"sim-1-unique\"\nNAS-IP-Address = 172.20.20.1\nCalling-Station-Id = \"AA-BB-CC-DD-EE-FF\"\nFramed-IP-Address = 10.10.10.10\nAcct-Input-Octets = 1024\nAcct-Output-Octets = 2048\nAcct-Session-Time = 120\nEOF`
+  - `make radius-test-local` (uses `RADIUS_CLIENT_SECRET` from the radius container / `.env`)
+- accounting simulation (replace `$RADIUS_CLIENT_SECRET` with the value from `.env`):
+  - `docker compose exec radius sh -c 'radclient -x 127.0.0.1:1813 acct "$RADIUS_CLIENT_SECRET"' <<'EOF'
+User-Name = "demo-customer"
+Acct-Status-Type = Interim-Update
+Acct-Session-Id = "sim-1"
+Acct-Unique-Session-Id = "sim-1-unique"
+NAS-IP-Address = 172.20.20.1
+Calling-Station-Id = "AA-BB-CC-DD-EE-FF"
+Framed-IP-Address = 10.10.10.10
+Acct-Input-Octets = 1024
+Acct-Output-Octets = 2048
+Acct-Session-Time = 120
+EOF`
   - then trigger sync window (or wait for beat schedule interval)
 - optional direct HTTP simulation:
   - `curl -X POST http://localhost:18080/api/radius/accounting/ -H 'Content-Type: application/json' -d '{\"event_type\":\"interim\",\"username\":\"demo-customer\",\"session_id\":\"sim-1\",\"input_octets\":1024,\"output_octets\":2048,\"duration_seconds\":120}'` (or your `NGINX_HTTP_PORT` if not 18080)

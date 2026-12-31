@@ -58,7 +58,7 @@ FreeRADIUS writes `radacct`, and Django consumes those records so billing workfl
 The repo also includes **stand-alone** router-side helpers in the same tree (not part of the Docker stack by default):
 
 - `mikrotik_helper.py` — SSH to the gateway using `.env` (`ROUTER_IP`, etc.)
-- `mikrotik_radius_anansewifi.rsc` — import on the router to point Hotspot RADIUS at the project’s FreeRADIUS (`radAddr` defaults to **77.237.238.58**; HTTPS may stay on Cloudflare — UDP does not use that name)
+- `mikrotik_radius_anansewifi.rsc` — import on the router to point Hotspot RADIUS at the project’s FreeRADIUS (set `radAddr` to your VPS public IP or grey-cloud DNS and `radSec` to `RADIUS_CLIENT_SECRET`; HTTPS may stay on Cloudflare — UDP does not use that name)
 - `verify_hotspot_page.py` — `curl` the Hotspot login page over a chosen Wi-Fi interface (default: external redirect to `anansewifi.shrt.fit`; `--local-form` for the full on-router form)
 - `scripts/verify_iphone_captive_prerequisites.sh` — read-only check of Hotspot hosts, `device-mode` proxy, walled-garden, bridge `use-ip-firewall`, and optional `http://login.hotspot` on `HOTSPOT_WIFI_IF` (default `en0`); iPhone steps are printed at the end (see `config.txt` §13–14)
 - `hotspot/*.html` — files intended for `flash/hotspot` on the router (`login-local-form.html` is the RADIUS form backup; default `login.html` redirects to the public portal)
